@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="IBK Online Chat Bot - Your intelligent AI assistant for instant support and information">
+    <meta name="keywords" content="AI chatbot, virtual assistant, customer support, IBK chat, online assistant">
+    <meta name="author" content="IBK Solutions">
+    <title>IBK Online Chat Bot | AI-Powered Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a6bff;
+            --primary-hover: #3a5bef;
+            --secondary-color: #f8f9fa;
+            --text-color: #333;
+            --text-light: #777;
+            --bg-color: #ffffff;
+            --chat-bg: #f5f7fb;
+            --bot-bg: #e3f2fd;
+            --user-bg: #4a6bff;
+            --user-text: #ffffff;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --primary-color: #6a8bff;
+            --primary-hover: #5a7bef;
+            --secondary-color: #1a1a1a;
+            --text-color: #f0f0f0;
+            --text-light: #aaa;
+            --bg-color: #121212;
+            --chat-bg: #1e1e1e;
+            --bot-bg: #2a2a3a;
+            --user-bg: #4a6bff;
+            --user-text: #ffffff;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo img {
+            width: 40px;
+            height: 40px;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            margin: 2rem auto;
+            width: 90%;
+            background-color: var(--chat-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #4caf50;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 60vh;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message.user {
+            align-items: flex-end;
+            margin-left: auto;
+        }
+
+        .message-content {
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius);
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.bot .message-content {
+            background-color: var(--bot-bg);
+            color: var(--text-color);
+            border-top-left-radius: 0;
+        }
+
+        .message.user .message-content {
+            background-color: var(--user-bg);
+            color: var(--user-text);
+            border-top-right-radius: 0;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            margin-top: 0.3rem;
+        }
+
+        .typing-indicator {
+            display: flex;
+            padding: 0.8rem 1rem;
+            background-color: var(--bot-bg);
+            border-radius: var(--border-radius);
+            border-top-left-radius: 0;
+            max-width: 80%;
+            margin-bottom: 1rem;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-light);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 1rem;
+            background-color: var(--bg-color);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--border-radius);
+            outline: none;
+            font-size: 1rem;
+            background-color: var(--chat-bg);
+            color: var(--text-color);
+            transition: var(--transition);
+        }
+
+        .chat-input input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 107, 255, 0.2);
+        }
+
+        .chat-input button {
+            margin-left: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .chat-input button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .chat-input button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: var(--chat-bg);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-action {
+            padding: 0.5rem 1rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .quick-action:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-light);
+        }
+
+        .welcome-message h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .welcome-message p {
+            margin-bottom: 1rem;
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: rgba(74, 107, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        .feature i {
+            color: var(--primary-color);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        /* Motion sensor effects */
+        @media (prefers-reduced-motion: no-preference) {
+            .chat-container {
+                transition: transform 0.3s ease-out;
+            }
+
+            .motion-active {
+                transform: scale(1.01);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .chat-container {
+                margin: 1rem;
+                width: calc(100% - 2rem);
+            }
+
+            .chat-messages {
+                max-height: 50vh;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+        }
+
+        /* SEO optimization */
+        meta[name="robots"] {
+            content: "index, follow";
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzRhNmJmZiI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bS0xLjI1IDQuMjV2MS41aDJ2LTFoLTF2LTEuNWgtMnYxLjVoMnYtMS41aC0xdjEuNWgtMnYtMS41aDJ2MS41aC0xdjEuNWgtMnYtMS41aDJ2MS41aC0xdjEuNWgtMnYtMS41aDJ2MS41aC0xLjI1VjQuMjV6Ii8+PC9zdmc+" alt="IBK Logo">
+            <h1>IBK Online Chat Bot</h1>
+        </div>
+        <div class="header-controls">
+            <button class="theme-toggle" aria-label="Toggle dark mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-status">
+                <div class="status-indicator"></div>
+                <span>IBK Online - Active</span>
+            </div>
+            <div class="chat-controls">
+                <button id="minimize-chat" aria-label="Minimize chat">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="welcome-message">
+                <h2>Welcome to IBK Online Chat Bot</h2>
+                <p>Your intelligent AI assistant is ready to help you with any questions or tasks.</p>
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-bolt"></i>
+                        <span>Fast Responses</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-brain"></i>
+                        <span>AI Powered</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Mobile Friendly</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions" id="quick-actions">
+            <button class="quick-action">What services do you offer?</button>
+            <button class="quick-action">How can I get support?</button>
+            <button class="quick-action">Tell me about IBK</button>
+            <button class="quick-action">What are your working hours?</button>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="user-input" placeholder="Type your message here..." autocomplete="off">
+            <button id="send-button" disabled>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2023 IBK Online Chat Bot. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const chatMessages = document.getElementById('chat-messages');
+            const userInput = document.getElementById('user-input');
+            const sendButton = document.getElementById('send-button');
+            const quickActions = document.querySelectorAll('.quick-action');
+            const themeToggle = document.querySelector('.theme-toggle');
+            const chatContainer = document.querySelector('.chat-container');
+            const minimizeChat = document.getElementById('minimize-chat');
+
+            // State variables
+            let isTyping = false;
+            let isMinimized = false;
+
+            // Initialize chat
+            function initChat() {
+                // Check for saved theme preference
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                }
+
+                // Check for motion preference
+                if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+                    document.addEventListener('mousemove', handleMotion);
+                }
+
+                // Event listeners
+                userInput.addEventListener('input', handleInput);
+                userInput.addEventListener('keypress', handleKeyPress);
+                sendButton.addEventListener('click', sendMessage);
+                themeToggle.addEventListener('click', toggleTheme);
+                minimizeChat.addEventListener('click', toggleMinimize);
+
+                quickActions.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const message = this.textContent;
+                        userInput.value = message;
+                        sendMessage();
+                    });
+                });
+
+                // Load any saved messages
+                loadMessages();
+            }
+
+            // Handle user input
+            function handleInput() {
+                if (userInput.value.trim() !== '') {
+                    sendButton.disabled = false;
+                } else {
+                    sendButton.disabled = true;
+                }
+            }
+
+            // Handle Enter key press
+            function handleKeyPress(e) {
+                if (e.key === 'Enter' && userInput.value.trim() !== '') {
+                    sendMessage();
+                }
+            }
+
+            // Send message
+            function sendMessage() {
+                if (isTyping || userInput.value.trim() === '') return;
+
+                const message = userInput.value.trim();
+                addMessage(message, 'user');
+                userInput.value = '';
+                sendButton.disabled = true;
+
+                // Simulate bot typing
+                showTypingIndicator();
+
+                // Simulate AI response after delay
+                setTimeout(() => {
+                    getBotResponse(message);
+                }, 1000 + Math.random() * 1000);
+            }
+
+            // Add message to chat
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message', sender);
+
+                const messageContent = document.createElement('div');
+                messageContent.classList.add('message-content');
+                messageContent.textContent = text;
+
+                const messageTime = document.createElement('div');
+                messageTime.classList.add('message-time');
+                messageTime.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                messageDiv.appendChild(messageContent);
+                messageDiv.appendChild(messageTime);
+                chatMessages.appendChild(messageDiv);
+
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                // Save message to localStorage
+                saveMessage(text, sender);
+            }
+
+            // Show typing indicator
+            function showTypingIndicator() {
+                isTyping = true;
+
+                const typingDiv = document.createElement('div');
+                typingDiv.classList.add('typing-indicator');
+
+                for (let i = 0; i < 3; i++) {
+                    const dot = document.createElement('div');
+                    dot.classList.add('typing-dot');
+                    typingDiv.appendChild(dot);
+                }
+
+                chatMessages.appendChild(typingDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Hide typing indicator
+            function hideTypingIndicator() {
+                const typingIndicator = document.querySelector('.typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+                isTyping = false;
+            }
+
+            // Get bot response
+            function getBotResponse(userMessage) {
+                hideTypingIndicator();
+
+                // Simple AI response logic (in a real app, this would call an API)
+                let response = '';
+
+                // Convert to lowercase for case-insensitive matching
+                const message = userMessage.toLowerCase();
+
+                // Greetings
+                if (message.includes('hi') || message.includes('hello') || message.includes('hey')) {
+                    response = `Hello there! 👋 I'm IBK Online Chat Bot, your AI assistant. How can I help you today?`;
+                }
+                // Services
+                else if (message.includes('service') || message.includes('offer')) {
+                    response = `IBK offers a wide range of services including:\n\n- AI-powered customer support\n- Business process automation\n- Data analysis and insights\n- Custom software development\n- Digital transformation consulting\n\nWould you like more details about any specific service?`;
+                }
+                // Support
+                else if (message.includes('support') || message.include
